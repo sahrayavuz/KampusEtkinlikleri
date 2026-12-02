@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import authRoutes from "./routes/auth-routes.js";
 import eventRoutes from "./routes/event-routes.js";
 
 const app = express();
@@ -14,6 +15,7 @@ app.get("/health", (req, res) => {
   });
 });
 
+app.use("/auth", authRoutes); // /register -> /auth/register
 app.use("/events", eventRoutes);
 
 app.use((req, res) => {
@@ -22,6 +24,10 @@ app.use((req, res) => {
 });
 
 app.use((err, req, res, next) => {
+  // bozuk JSON gövdesi -> 400
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({ error: { message: "Invalid JSON body" } });
+  }
   // hata yakalayıcı: beklenmeyen hata sunucuyu durdurmaz
   console.error(err.message);
   res.status(500).json({ error: { message: "Server error" } });
